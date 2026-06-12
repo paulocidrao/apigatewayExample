@@ -1,0 +1,46 @@
+services:
+  # ─────────────────────────────────────────────
+  # API Gateway — KrakenD
+  # ─────────────────────────────────────────────
+  krakend:
+    image: devopsfaith/krakend:2.7
+    container_name: krakend
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./krakend:/etc/krakend
+    command: ["run", "-d", "-c", "/etc/krakend/krakend.json"]
+    depends_on:
+      - service-app1
+      - service-app2
+    networks:
+      - gateway-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Microsserviço 1
+  # ─────────────────────────────────────────────
+  service-app1:
+    build: ./app1
+    container_name: service-app1
+    expose:
+      - "3000"
+    networks:
+      - gateway-net
+    restart: unless-stopped
+
+  # ─────────────────────────────────────────────
+  # Microsserviço 2
+  # ─────────────────────────────────────────────
+  service-app2:
+    build: ./app2
+    container_name: service-app2
+    expose:
+      - "3000"
+    networks:
+      - gateway-net
+    restart: unless-stopped
+
+networks:
+  gateway-net:
+    driver: bridge
